@@ -5,6 +5,7 @@ import hashlib
 import json
 import sqlite3
 import sys
+from importlib.metadata import metadata
 from pathlib import Path
 
 from . import __version__, forms
@@ -20,6 +21,8 @@ def parser():
     p = argparse.ArgumentParser(prog="spence", description="Track applications and human candidate reviews.")
     p.add_argument("--version", action="version", version=__version__)
     sub = p.add_subparsers(dest="group", required=True)
+    sub.add_parser("guide", help="Read the package workflow.")
+    sub.add_parser("next", help="Suggest a local step for the hiring workspace.")
     init = sub.add_parser("init")
     init.add_argument("path")
     init.add_argument("--provider", choices=["coop", "demo"], default="coop")
@@ -404,7 +407,28 @@ def main(argv=None):
     store = None
     try:
         args = parser().parse_args(argv)
-        if args.group == "init":
+        if args.group == "guide":
+            result = {"markdown": metadata("spence")["Description"]}
+        elif args.group == "next":
+            try:
+                store = Store.open()
+            except SpenceError as exc:
+                if exc.code != "project_not_found":
+                    raise
+                result = {"next_command": "spence init PATH"}
+            else:
+                if not store.list("role"):
+                    command = "spence role import ROLE.json"
+                elif not store.list("opening"):
+                    command = "spence opening create --help"
+                elif not store.list("post"):
+                    command = "spence post import POST.json"
+                elif not store.list("application"):
+                    command = "spence applications list"
+                else:
+                    command = "spence reviews list"
+                result = {"next_command": command}
+        elif args.group == "init":
             text(args.owner, "owner")
             text(args.account, "account")
             store = Store.initialize(

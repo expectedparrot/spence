@@ -10,7 +10,7 @@ Spence is an applicant tracking CLI built on EDSL humanize. It connects job post
 
 **[Read the worked tutorial](https://expectedparrot.github.io/spence/)** — a complete walkthrough from a job post to an application, two reviewers, and a recorded decision. You can also open [docs/index.html](docs/index.html) locally.
 
-Planning a study with Spence? Read the [workflow guide](GUIDE.md) before drafting the plan. It is available before installation.
+Run `spence guide` for the workflow and `spence next` in the project directory for the next step.
 
 ## Install
 
