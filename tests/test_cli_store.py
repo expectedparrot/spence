@@ -144,3 +144,14 @@ def test_demo_script_uses_installed_cli(tmp_path):
             os.environ["PYTHONPATH"] = old
     assert result["demo_only"]
     assert Path(result["report"]).is_file()
+
+
+def test_next_uses_local_workspace_without_provider(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    assert invoke(capsys, "next")["next_command"] == "spence init PATH"
+    invoke(capsys, "init", ".", "--provider", "demo")
+    assert invoke(capsys, "next")["next_command"] == "spence role import ROLE.json"
+    role = tmp_path / "role.json"
+    role.write_text(json.dumps({"id": "engineer", "title": "Engineer"}))
+    invoke(capsys, "role", "import", role)
+    assert invoke(capsys, "next")["next_command"].startswith("spence opening create")
